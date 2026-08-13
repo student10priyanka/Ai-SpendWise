@@ -1,101 +1,70 @@
-# SpendWise
+SpendWise
 
-A personal expense tracker that sorts your spending into categories for you,
-so you don't have to tag every coffee and cab ride by hand.
+SpendWise is a simple expense tracker. You add what you spent, and it automatically guesses the category for you (like Food, Transport, Rent) using AI — so you don't have to pick a category every single time.
 
-Built with MongoDB, Express, React, and Node (MERN) — plus one AI feature that
-does real work instead of being bolted on for show.
+It's built using the MERN stack: MongoDB, Express, React, and Node.js.
 
-## What it does
+What it does
+Add expenses — write what you spent money on, the amount, and the date.
+Auto category — as you type, an AI model (or a simple keyword system if no AI key is added) suggests a category automatically.
+Reports — see charts of how much you spent, split by category, and how your spending changed over the last 6 months.
+Ask SpendWise — a small chat box where you can type questions like "How much did I spend on food this month?" and get an answer based on your real data.
+Login/Signup — each user has their own account and their own expenses.
+Why I built this
 
-- **Track expenses** — add what you spent, on what, and when.
-- **Auto-categorize** — as you type a description, SpendWise suggests a
-  category (Food, Transport, Bills, etc.) using an AI model. You can always
-  override the suggestion before saving.
-- **Ask SpendWise** — a small chat where you can ask things like *"How much
-  did I spend on food this month?"* and get an answer grounded in your actual
-  expense records (not a generic guess).
-- **Reports** — a category breakdown and a 6-month spending trend, built with
-  MongoDB's aggregation pipeline.
-- **Budgets** — optionally set a monthly budget and see what's left.
+Most expense trackers make you manually pick a category every time you add an expense. Most people stop doing that after a few days. So I made the app do it automatically using AI, while still letting you change it if it gets it wrong.
 
-## Why it works without an API key too
-
-The AI categorizer isn't a hard dependency. If no `OPENAI_API_KEY` is set,
-SpendWise automatically falls back to a keyword-based categorizer (e.g. an
-expense containing "swiggy" or "zomato" gets tagged Food). This means the app
-still runs and demos cleanly even offline — a deliberate design decision, and
-a good thing to mention if asked "what happens if the AI call fails?"
-
-## Project structure
-
-```
+Tech used
+Part	Technology
+Frontend	React
+Backend	Node.js + Express
+Database	MongoDB
+Authentication	JWT (JSON Web Token)
+AI feature	OpenAI API (with a backup keyword system if no API key is added)
+Charts	Recharts
+Project folders
 spendwise/
-  backend/          Express API, MongoDB models, AI categorization logic
-  frontend/         React app (create-react-app style)
-```
-
-## Getting it running
-
-### 1. Backend
-
-```
+  backend/    → the API (handles login, expenses, AI, reports)
+  frontend/   → the website you see and use
+How to run it on your computer
+1. Backend setup
 cd backend
 npm install
 cp .env.example .env
-```
 
-Edit `.env`:
-- `MONGO_URI` — point this at a local MongoDB instance or a free MongoDB
-  Atlas cluster.
-- `JWT_SECRET` — any long random string.
-- `OPENAI_API_KEY` — optional. Leave blank to use the keyword fallback
-  instead of a live AI call.
+Open the .env file and fill in:
 
-Then:
+MONGO_URI — your MongoDB connection link (local or free MongoDB Atlas)
+JWT_SECRET — any random long text, used to keep logins secure
+OPENAI_API_KEY — optional. Leave empty and the app will still work, just without real AI (it uses a simple keyword guesser instead)
 
-```
+Then start the backend:
+
 npm run dev
-```
 
-The API runs on `http://localhost:5000` by default.
+It will run at http://localhost:5000
 
-### 2. Frontend
-
-```
+2. Frontend setup
 cd frontend
 npm install
 cp .env.example .env
 npm start
-```
 
-The app opens on `http://localhost:3000` and talks to the API at the URL set
-in `.env`.
+It will open at http://localhost:3000
 
-## How the pieces fit together (for a quick verbal walkthrough)
+How the AI part works (in simple words)
+You type something like "Dinner at Dominos".
+The app sends that text to an AI model and asks: "Which category does this belong to?"
+The AI replies with one category name, like "Food".
+If there's no AI key set up, or the AI call fails for any reason, the app doesn't break — it falls back to a simple keyword checker (for example, if the text has the word "swiggy" or "dominos", it picks Food automatically).
 
-1. **Auth** — signup/login with JWT. Passwords are hashed with bcrypt, never
-   stored in plain text.
-2. **Adding an expense** — the frontend debounces the description field and
-   calls `POST /api/expenses/suggest-category` to preview a category as you
-   type. On submit, if no category was picked manually, the backend calls
-   the same categorization logic again to be safe.
-3. **Categorization logic** (`backend/utils/categorizer.js`) — tries the AI
-   model with a constrained prompt (fixed list of categories, temperature 0
-   for consistency), and falls back to keyword matching if there's no API
-   key or the call errors out.
-4. **Ask SpendWise** — pulls the user's last 90 days of expenses from MongoDB,
-   compresses them into a plain-text table, and passes that as context to the
-   model along with the question. This keeps the answer grounded in real data
-   instead of the model making things up (a lightweight version of
-   retrieval-augmented generation).
-5. **Reports** — uses MongoDB's `$group`/`$sum` aggregation to compute
-   category totals and a monthly trend directly in the database, rather than
-   pulling everything into Node and summing in JavaScript.
+This way, the app always works, even without internet access to the AI service.
 
-## Possible next steps (good to mention if asked "what would you add?")
+What I'd add next
+Recurring expenses (like rent every month)
+Export expenses to a CSV file
+Shared budgets for families or roommates
+A limit warning when you're close to your monthly budget
+Author
 
-- Recurring expenses / subscriptions
-- Export to CSV
-- Shared/household budgets
-- Push notifications when nearing a budget limit
+Made by [Priyanka Sharma] as a personal project to practice full-stack development (MERN) and to learn how to use AI inside a real application.
