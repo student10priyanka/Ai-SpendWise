@@ -1,4 +1,5 @@
 SpendWise
+Project overview - https://www.loom.com/share/741e1dbd8aeb48ef80fae416c8822f9d
 
 SpendWise is a simple expense tracker. You add what you spent, and it automatically guesses the category for you (like Food, Transport, Rent) using AI — so you don't have to pick a category every single time.
 
